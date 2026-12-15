@@ -1,0 +1,9 @@
+export type Link = { label: string; href: string; disabled?: boolean };
+export type Person = { name: string; role: string; affiliation: string; photo: string; thesis?: string; links: Link[] };
+export type Output = { status: 'published' | 'submitted' | 'progress'; title: string; authors: string; venue: string; doi: string };
+export type Dataset = { meta: string; title: string; description: string; links: Link[] };
+export type Figure = { src: string; alt: string; caption: string; pair?: string };
+export type Study = { title: string; body: string[]; figures: Figure[] };
+export type Grant = { title: string; funder: string; period: string };
+export type NewsItem = { date: string; text: string; image?: string; imageAlt?: string };
+export type About = { motivation: string[]; indicators: { title: string; text: string }[]; methodology: string[]; streetview: string[] };

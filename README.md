@@ -1,90 +1,96 @@
-# Cooling Cities, Warming Communities — Project Site
+# Cooling Cities, Warming Communities
 
-A single-page static site for the *Cooling Cities, Warming Communities*
-research project. Same style and structure as the *Prompting Sustainability*
-site. Designed for direct push to GitHub Pages.
+Project site for a Universitas Indonesia study of climate resilience in Jakarta's urban parks. The page is a small
+3D **park diorama** presented as a field notebook: a park cut out of the ground like a soil sample, surrounded by dense city blocks. Every section
+of the site is a building in the park; scrolling flies the camera between them. A **Thermal** toggle recolours the
+scene to show the idea behind the research (a green open space as a cool island among heat-absorbing fabric).
 
-## File structure
+![Hero, day](screenshots/01-hero-day.png)
 
-```
-site/
-├── index.html       The whole site — all sections in one file
-├── style.css        Stylesheet
-├── README.md        This file
-└── images/          Figures used on the page
-    ├── greenness_2015.png
-    ├── greenness_2025.png
-    ├── panorama_overlay_2015.png
-    └── panorama_overlay_2025.png
-```
+| | |
+|---|---|
+| ![Night](screenshots/02-hero-night.png) | ![Golden hour](screenshots/03-golden-hour.png) |
+| ![Rain](screenshots/04-rain.png) | ![Thermal](screenshots/05-thermal.png) |
 
-## How the navigation works
+More in [`screenshots/`](screenshots): each chapter's building, the free-roam "Explore the park" mode, and mobile.
 
-- Each top-bar link points to a section anchor (`#home`, `#about`, `#outputs`,
-  `#data`, `#related`, `#funding`, `#news`, `#team`).
-- `scroll-behavior: smooth` in CSS makes the jump animated.
-- A small IntersectionObserver script highlights the currently visible
-  section's nav link with an underline.
-- `scroll-padding-top: 72px` ensures sections don't sit hidden under the
-  sticky nav when you click a link.
+## What changed from the previous site
+
+* A plain static page (`index.html` + `data/*.js`) became a React + three.js site. **Your content is unchanged**: the
+  text of every section was carried over verbatim into `src/content/*.ts`.
+* **No emoji or flag icons anywhere** (the old headings carried emoji, including the Funding heading). Funding is a
+  plain typographic list. `npm run check:content` fails the build if emoji come back.
+* The wall-newspaper section is called **Notice Board** (English), and it is the timber board in the park.
+* Three team photos referenced by the old page were never in the repo (`photo-maria.jpg`, `photo-roddy.jpg`,
+  `photo-cheryl.jpg`); those cards show initials until you add the files to `public/images/`.
+* The 5 MB portrait was resized (about 30 kB now); the large figures were kept at full quality.
+
+## Sections and buildings
+
+| Section | Building | Section | Building |
+|---|---|---|---|
+| About | Park Pavilion (rotunda on the pond island) | Funding | Park Office (portico) |
+| Outputs | Reading House (brick, slate) | News | Notice Board (timber kiosk) |
+| Data | Sensor Station (dome, mast, Stevenson screen) | Team | Nursery Glasshouse (glazed, glows at night) |
+| Related | Joglo Pavilion (tiered pantile roof) | | |
+
+Addresses are shareable: `#read/data` scrolls to the Data section, `#city/team` opens the park with the glasshouse
+selected.
+
+## How the 3D works (all procedural, no model or texture files)
+
+* **Kit** (`src/town/kit.ts`): bevelled boxes (radius `clamp(0.2 x thinnest side, 0.03, 0.12)`), columns, gable and
+  hip roofs, arched windows, doors. Each building is one function with named dimensions (`buildings.ts`).
+* **Surfaces are drawn, not textured** (`materials.ts`): brick (running bond 0.24 x 0.11 m), ashlar blocks, slate,
+  pantile, copper seams, boards, foliage, paving, asphalt and a window-grid facade are shader functions of metres, so
+  they are crisp at any zoom, tone-preserving, and fade by pixel footprint (`fwidth`) before they can shimmer. A cheap
+  finite-difference bump gives relief.
+* **Baking** (`bake.ts`): parts are merged by surface family into about 21 meshes (about 420k triangles) and the
+  vertices carry contact shade (height above ground), eave shade (distance under the nearest overhang), a top-lit
+  gradient, and per-pane night window light. No SSAO, no outline pass.
+* **Rendering** (`scene.ts`): orthographic camera; MSAA half-float target with a composite for tone mapping, saturation
+  and vignette; PCF-soft sun shadow refreshed every second frame and re-fitted to the view; Jakarta sun from the real
+  clock (`sun.ts`) with lamps and windows turning on at dusk; rain as GPU streaks; pond water as a ripple shader.
+* **Motion**: delta-time exponential easing (`1 - exp(-dt * 5.5)`), rate-limited yaw, triggered (not scrubbed) by a
+  reading line at 42% of the viewport height (52% on phones) with a 200 ms settle.
+* **Performance**: a frame-time governor steps a 5-level quality ladder (resolution, shadow size) from the 10th
+  percentile frame interval, pauses when the tab is hidden or the stage is offscreen, and the 3D chunk is lazy so the
+  page paints first (`scripts/check-pages.mjs` enforces that).
+* **Design (field notebook)**: solid paper, no blur and no translucency. Pages are taped cards with binder holes and a
+  margin rule; section labels are "plates" with rubber-stamp place links and handwritten marginalia (Caveat); the nav is a
+  row of index tabs; the news card is a pinned sticky note; photos are polaroids. Night is dark kraft paper with light
+  ink. Tokens are registered with `@property` so day and night fade. Fraunces, Inter, IBM Plex Mono and Caveat, all
+  self-hosted.
 
 ## Editing content
 
-All content lives in `index.html`. Search for the `<!-- ============ NAME` 
-banner comments to find each section quickly.
+Everything the reader sees lives in `src/content/`: `about.ts`, `outputs.ts`, `data-section.ts`, `related.ts`,
+`funding.ts`, `news.ts`, `team.ts` (same shapes as the old `data/*.js`; types in `types.ts`). Add a news item by
+adding an object at the top of `news.ts`. Run `npm run check:content` to catch mistakes.
 
-### Team section — adding contacts
+## Develop, build, deploy
 
-Each team member is a `.member-card` block. The contact links live inside
-`.member-links`. Add any of these patterns:
-
-```html
-<a href="mailto:user@example.org">Email</a>
-<a href="https://orcid.org/0000-0000-0000-0000" target="_blank" rel="noopener">ORCID</a>
-<a href="https://www.scopus.com/authid/detail.uri?authorId=XXXXXXXXX" target="_blank" rel="noopener">Scopus</a>
-<a href="https://github.com/USERNAME" target="_blank" rel="noopener">GitHub</a>
-<a href="https://www.linkedin.com/in/USERNAME/" target="_blank" rel="noopener">LinkedIn</a>
-<a href="https://your-site.com" target="_blank" rel="noopener">Site</a>
+```bash
+npm install
+npm run dev            # http://127.0.0.1:5173
+npm run check          # content + headless 3D town checks (bounds, budgets, sliver triangles)
+npm run build:pages    # checks + production build + bundle check
+npm run screenshots    # regenerate /screenshots (needs Python Playwright + Chromium; slow without a GPU)
 ```
 
-Empty cards currently show a `(contacts to be added)` placeholder. Once
-you add at least one real link, delete the
-`<span class="pending">…</span>` line for that card.
+Push to `main`; `.github/workflows/pages.yml` builds with the repository name as the base path and deploys to GitHub
+Pages (Settings, Pages, Source: GitHub Actions).
 
-To use a real photo instead of initials, replace the
-`<div class="member-avatar">XX</div>` with
-`<img src="images/photo-name.jpg" alt="Name" class="member-avatar"
-style="object-fit: cover;">`.
-
-### Outputs section
-
-Each output is one `<li>` inside `<ul class="outputs-list">`. The status pill
-has three styles:
-
-- `<span class="output-status accepted">Accepted</span>` — green
-- `<span class="output-status submitted">Submitted</span>` — orange
-- `<span class="output-status progress">In Development</span>` — neutral
-
-### News section
-
-A template comment shows how to add an entry. Newest entries go at the top.
-Once you have at least one entry, delete the `<div class="news-empty">`
-block.
-
-### Funding section
-
-Add a new grant by copying the existing `<li>` block.
-
-## Deploying to GitHub Pages
-
-1. Push the contents of this folder to a GitHub repository.
-2. In **Settings → Pages**, set the source branch and folder.
-3. Save. The site publishes at
-   `https://<your-username>.github.io/<repo-name>/`.
+URL parameters for demos and tests: `?hour=21` (fix the Jakarta clock), `?rain=1`, `?heat=1`, `?still=3`
+(simulate N frames then freeze, used by the screenshot script).
 
 ## Notes
 
-- Font is **Arial** throughout.
-- No external CSS or JS dependencies — everything works offline.
-- The IntersectionObserver script (~20 lines, no libraries) is the only
-  JavaScript on the page.
+* The Thermal view is illustrative (an idea, not data). Do not read temperatures from it.
+* The UI has no glass. An earlier glass-panel version is kept in `screenshots/glass-version/` for comparison.
+* Technique credit: the approach (procedural town, baked contact shade, scroll-triggered orthographic camera, glass UI)
+  follows what Liu's Gate demonstrates. No code, text, logo or artwork from that site is used here.
+* Not included yet: a per-building "inspect" turntable and a guided tour in Explore mode.
+
+MIT licensed (see `LICENSE`). Fonts are under the SIL OFL (Fontsource); icons from Heroicons (MIT), Simple Icons
+(CC0) and Bootstrap Icons (MIT).

@@ -1,0 +1,41 @@
+{
+  "name": "cooling-cities-town",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cooling Cities, Warming Communities: project site built as a small 3D park town.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "check:content": "tsx scripts/check-content.ts",
+    "check:town": "tsx scripts/check-town.ts",
+    "check:pages": "node scripts/check-pages.mjs",
+    "check": "npm run check:content && npm run check:town",
+    "build:pages": "npm run check && npm run build && npm run check:pages",
+    "sizes": "python3 scripts/image-sizes.py",
+    "screenshots": "python3 scripts/screenshots.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.180.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}
