@@ -5,7 +5,7 @@ const fail = [];
 if (!existsSync('dist/index.html')) fail.push('dist/index.html missing: run `npm run build` first');
 else {
   const html = readFileSync('dist/index.html', 'utf8');
-  const entry = /src="\.?\/?(assets\/index-[^"]+\.js)"/.exec(html)?.[1];
+  const entry = /src="[^"]*?(assets\/index-[^"]+\.js)"/.exec(html)?.[1];
   if (!entry) fail.push('entry script not found in dist/index.html');
   else {
     const js = readFileSync('dist/' + entry, 'utf8');
